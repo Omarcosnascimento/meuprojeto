@@ -1,0 +1,29 @@
+﻿GERADOR DE CONTRATOS - APP PARA A ÁREA DE TRABALHO (Windows)
+=============================================================
+
+COMO INSTALAR
+1. Extraia esta pasta inteira (não rode de dentro do .zip).
+2. Dê dois cliques em INSTALAR.bat.
+   - Se o Windows mostrar "O Windows protegeu o computador", clique em
+     "Mais informações" > "Executar assim mesmo".
+3. Pronto: aparece o ícone "Gerador de Contratos" na Área de Trabalho
+   e no Menu Iniciar. Ele abre numa janela própria, sem abas nem barra
+   de endereço, como um programa.
+
+FIXAR NA BARRA DE TAREFAS
+Com o app aberto, clique com o botão direito no ícone dele na barra de
+tarefas > "Fixar na barra de tarefas".
+
+SEUS CLIENTES SALVOS
+Os clientes ficam guardados no navegador (Edge, ou Chrome se não houver
+Edge). Se você usava o arquivo antigo em OUTRO navegador, faça assim:
+  1. Abra o arquivo antigo, clique em "Backup" (baixa um .json).
+  2. Abra o app novo, clique em "Restaurar" e escolha esse .json.
+Faça um Backup de vez em quando - limpar os dados do navegador apaga
+os clientes salvos.
+
+GERAR PDF
+"Gerar PDF" abre a janela de impressão: escolha "Salvar como PDF".
+
+DESINSTALAR
+Dois cliques em DESINSTALAR.bat.
