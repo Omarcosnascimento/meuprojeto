@@ -41,11 +41,11 @@ test("citações viram fontes numeradas, sem repetir nem aceitar links estranhos
 });
 
 test("servidor valida o pedido, transmite o resultado e limita o uso", async (t) => {
-  const s = criarApp(executarDemo, 4).listen(0, "127.0.0.1");
+  const s = criarApp(executarDemo, { limiteDiario: 1, codigo: "tesoura-é-ouro" }).listen(0, "127.0.0.1");
   t.after(() => s.close());
   await new Promise((ok) => s.once("listening", ok));
-  const enviar = (corpo: unknown) =>
-    fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/api/analise`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  const enviar = (corpo: unknown, codigo = "tesoura-é-ouro") =>
+    fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/api/analise`, { method: "POST", headers: { "Content-Type": "application/json", "X-Codigo-Acesso": encodeURIComponent(codigo) }, body: JSON.stringify(corpo) });
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(200)]).toString("base64");
   const foto = { angulo: "frente", dados: jpeg };
   const bom = { consentimento: true, preferencias: pref, fotos: [foto, foto, foto] };
@@ -53,6 +53,7 @@ test("servidor valida o pedido, transmite o resultado e limita o uso", async (t)
   assert.equal((await enviar({ ...bom, fotos: [foto, foto] })).status, 400);
   assert.equal((await enviar({ ...bom, consentimento: false })).status, 400);
   assert.equal((await enviar({ ...bom, fotos: [foto, foto, { ...foto, dados: Buffer.alloc(200).toString("base64") }] })).status, 400);
+  assert.equal((await enviar(bom, "errado")).status, 401);
   const r = await enviar(bom);
   const eventos = (await r.text()).trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(eventos.map((e) => e.tipo), ["etapa", "analise", "etapa", "etapa", "resultado"]);

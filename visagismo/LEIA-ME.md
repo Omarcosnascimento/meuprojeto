@@ -17,10 +17,15 @@ Para só conhecer as telas, sem chave nem custo: `npm run demo`. O resultado é 
 2. **Tendências**: pesquisa na web só pelo estilo e pela curvatura do cabelo, sem fotos nem dados da pessoa. O resultado vale por 3 dias na memória.
 3. **Recomendação**: 3 cortes e até 3 cores. "Em alta" só aparece com fonte (`src/regras.ts`).
 
-## Antes de publicar na internet
+## Publicar para os amigos (Render, plano gratuito)
 
-- Fotos de rosto são dados pessoais (LGPD): escreva uma política de privacidade. O app não grava as fotos; a API do Claude pode retê-las por até 30 dias.
-- Use HTTPS e um teto de gastos na conta da API. O limite de 10 análises por hora por IP fica na memória; atrás de um proxy, configure o `trust proxy` do Express.
-- As sugestões orientam, mas não substituem a avaliação de um profissional.
+1. Em https://platform.claude.com, defina um limite mensal de gastos: cada análise é cobrada na sua conta.
+2. Em https://render.com, entre com o GitHub e escolha **New > Blueprint**. Selecione este repositório e o branch em que está o `render.yaml`.
+3. Preencha `ANTHROPIC_API_KEY` (sua chave) e `CODIGO_ACESSO` (invente um com 10 caracteres ou mais, só letras, números e hífen).
+4. Mande aos amigos o link com o código no fim: `https://seu-site.onrender.com/#seu-codigo`. O campo se preenche sozinho.
+
+O limite é de 20 análises por dia somando todo mundo (`LIMITE_DIARIO`). A contagem fica na memória e zera quando o site reinicia; o limite de gastos do passo 1 é a garantia de verdade. No plano gratuito o site dorme sem uso, e a primeira visita demora a abrir.
+
+Se quiser cortar o acesso, troque o `CODIGO_ACESSO`. O app não grava as fotos; a API do Claude pode retê-las por até 30 dias. Para abrir ao público, escreva antes uma política de privacidade (LGPD).
 
 Desenvolvimento: `npm run check` e `npm test`.

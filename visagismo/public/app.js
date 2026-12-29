@@ -90,6 +90,15 @@ function desenharFotos() {
 $("#extras").onchange = async (e) => { await receber([...e.target.files], "extra"); e.target.value = ""; };
 desenharFotos();
 
+// ---------- Código de acesso ----------
+// O link de convite (site/#codigo) preenche sozinho; a parte depois do # não vai para o servidor.
+if (location.hash.length > 1) {
+  try { localStorage.setItem("codigo", decodeURIComponent(location.hash.slice(1))); } catch { /* sem armazenamento: digita à mão */ }
+  history.replaceState(null, "", location.pathname);
+}
+try { $("#codigo").value = localStorage.getItem("codigo") ?? ""; } catch { /* idem */ }
+fetch("/api/config").then((r) => r.json()).then((c) => { $("#campo-codigo").hidden = !c.precisa_codigo; }).catch(() => {});
+
 // ---------- Envio ----------
 let aborto = null;
 
@@ -120,6 +129,10 @@ $("#formulario").onsubmit = async (e) => {
   if (faltam.length) return void ($("#erro-envio").textContent = `Falta foto: ${faltam.join(", ")}.`);
   if (!$("#consentimento").checked) return void ($("#erro-envio").textContent = "Marque a autorização para continuar.");
 
+  const codigo = $("#codigo").value.trim();
+  if (!$("#campo-codigo").hidden && !codigo) return void ($("#erro-envio").textContent = "Digite o código de acesso.");
+  try { localStorage.setItem("codigo", codigo); } catch { /* idem */ }
+
   const d = new FormData(e.target);
   const corpo = {
     consentimento: true,
@@ -136,7 +149,7 @@ $("#formulario").onsubmit = async (e) => {
   let analise = null;
   let terminou = false;
   try {
-    const r = await fetch("/api/analise", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: aborto.signal });
+    const r = await fetch("/api/analise", { method: "POST", headers: { "Content-Type": "application/json", "X-Codigo-Acesso": encodeURIComponent(codigo) }, body: JSON.stringify(corpo), signal: aborto.signal });
     if (!r.ok) return voltarComErro((await r.json().catch(() => ({}))).mensagem ?? "O servidor não respondeu. Tente de novo.");
     for await (const evento of linhas(r.body)) {
       if (evento.tipo === "etapa") marcarEtapa(evento.etapa);

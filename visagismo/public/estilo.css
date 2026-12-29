@@ -45,8 +45,9 @@ legend, .campo { font-weight: 600; padding: 0; }
 .opcoes input:checked + span { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 .marcar { display: flex; gap: .65rem; align-items: flex-start; padding: .65rem 0; cursor: pointer; }
 .marcar input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--tinta-cor); flex: none; }
-textarea { display: block; width: 100%; margin-top: .6rem; padding: .75rem; font: inherit; font-weight: 400; color: inherit; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 8px; resize: vertical; }
+textarea, input[type=text] { display: block; width: 100%; margin-top: .6rem; padding: .75rem; font: inherit; font-weight: 400; color: inherit; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 8px; resize: vertical; }
 textarea::placeholder { color: var(--suave); }
+#campo-codigo { max-width: 24rem; margin-bottom: 1.25rem; }
 .botao, .botao-leve { font: inherit; font-weight: 650; border-radius: 8px; padding: .85rem 1.5rem; cursor: pointer; display: inline-block; position: relative; }
 .botao { margin-top: 1.25rem; border: 0; background: var(--tinta-cor); color: #fff; font-size: 1.15rem; }
 .botao:hover { background: #860f3c; }
