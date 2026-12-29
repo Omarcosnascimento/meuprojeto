@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visagismo: corte e cor para o seu rosto</title>
+<meta name="description" content="Envie três fotos e receba sugestões de corte e cor para o seu rosto e o seu cabelo.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <form id="formulario" novalidate>
+    <header class="abertura">
+      <h1>O corte certo começa no seu rosto</h1>
+      <p>Envie três fotos. O app lê as proporções do rosto e o tipo do cabelo, pesquisa o que está em alta e indica cortes e cores que valorizam você.</p>
+    </header>
+
+    <section aria-labelledby="t-fotos">
+      <h2 id="t-fotos">Suas fotos</h2>
+      <p class="dica">Use luz natural, sem filtro, boné ou óculos. Peça para alguém fotografar a um metro e meio: a selfie de perto distorce o rosto.</p>
+      <div class="fotos" id="fotos"></div>
+      <label class="botao-leve" id="mais-fotos">Adicionar foto extra
+        <input type="file" accept="image/*" multiple class="oculto-visual" id="extras"></label>
+      <p class="erro" id="erro-fotos" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="t-pref">
+      <h2 id="t-pref">O que você quer</h2>
+      <div class="preferencias">
+        <fieldset><legend>Estilo dos cortes</legend><div class="opcoes">
+          <label><input type="radio" name="estilo" value="feminino"><span>Feminino</span></label>
+          <label><input type="radio" name="estilo" value="masculino"><span>Masculino</span></label>
+          <label><input type="radio" name="estilo" value="neutro" checked><span>Sem distinção</span></label>
+        </div></fieldset>
+        <fieldset><legend>Comprimento</legend><div class="opcoes">
+          <label><input type="radio" name="comprimento" value="tanto_faz" checked><span>Tanto faz</span></label>
+          <label><input type="radio" name="comprimento" value="manter"><span>Manter</span></label>
+          <label><input type="radio" name="comprimento" value="pode_encurtar"><span>Pode encurtar</span></label>
+          <label><input type="radio" name="comprimento" value="quer_alongar"><span>Quero deixar crescer</span></label>
+        </div></fieldset>
+        <fieldset><legend>Tempo para cuidar do cabelo</legend><div class="opcoes">
+          <label><input type="radio" name="manutencao" value="baixa"><span>Pouco</span></label>
+          <label><input type="radio" name="manutencao" value="media" checked><span>Médio</span></label>
+          <label><input type="radio" name="manutencao" value="alta"><span>Bastante</span></label>
+        </div></fieldset>
+        <fieldset><legend>Mudança de cor</legend><div class="opcoes">
+          <label><input type="radio" name="cor" value="sem_cor"><span>Não quero</span></label>
+          <label><input type="radio" name="cor" value="sutil" checked><span>Sutil</span></label>
+          <label><input type="radio" name="cor" value="aberto"><span>Aceito ousar</span></label>
+        </div>
+        <label class="marcar"><input type="checkbox" name="descoloracao"> Aceito descolorir, se precisar</label></fieldset>
+        <label class="campo">Algo mais que devemos saber? <small>Opcional</small>
+          <textarea name="observacoes" rows="3" maxlength="500" placeholder="Ex.: uso cabelo preso no trabalho, fiz progressiva há 3 meses"></textarea></label>
+      </div>
+    </section>
+
+    <section class="envio">
+      <label class="marcar"><input type="checkbox" id="consentimento"> <span>Tenho 18 anos ou mais, as fotos são minhas e autorizo a análise delas.</span></label>
+      <p class="dica">Este app não guarda suas fotos. Elas são enviadas à API do Claude, da Anthropic, que pode retê-las por até 30 dias.</p>
+      <p class="erro" id="erro-envio" role="alert"></p>
+      <button class="botao" type="submit">Analisar meu rosto e cabelo</button>
+    </section>
+  </form>
+
+  <section id="andamento" hidden aria-live="polite">
+    <h2 tabindex="-1">Preparando a sua análise</h2>
+    <p class="dica">Pode levar alguns minutos. Deixe esta página aberta.</p>
+    <ol id="etapas">
+      <li data-etapa="analise">Lendo as proporções do rosto e o tipo do cabelo</li>
+      <li data-etapa="tendencias">Pesquisando cortes e cores em alta</li>
+      <li data-etapa="recomendacao">Escolhendo o que combina com você</li>
+    </ol>
+    <button class="botao-leve" type="button" id="cancelar">Cancelar</button>
+  </section>
+
+  <article id="resultado" hidden></article>
+</main>
+</body>
+</html>
