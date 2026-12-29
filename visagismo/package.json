@@ -10,7 +10,8 @@
     "start": "node src/server.ts",
     "demo": "node src/server.ts --demo",
     "check": "tsc",
-    "test": "node --test \"test/*.test.ts\""
+    "test": "node --test \"test/*.test.ts\"",
+    "pagina": "node pagina/montar.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

@@ -1,3 +1,5 @@
+import { executar, verificarAcesso, SALVAR } from "./motor.js";
+
 const $ = (s) => document.querySelector(s);
 
 /** Cria elementos sempre com texto puro: nada vindo da IA ou da web vira HTML. */
@@ -90,15 +92,6 @@ function desenharFotos() {
 $("#extras").onchange = async (e) => { await receber([...e.target.files], "extra"); e.target.value = ""; };
 desenharFotos();
 
-// ---------- Código de acesso ----------
-// O link de convite (site/#codigo) preenche sozinho; a parte depois do # não vai para o servidor.
-if (location.hash.length > 1) {
-  try { localStorage.setItem("codigo", decodeURIComponent(location.hash.slice(1))); } catch { /* sem armazenamento: digita à mão */ }
-  history.replaceState(null, "", location.pathname);
-}
-try { $("#codigo").value = localStorage.getItem("codigo") ?? ""; } catch { /* idem */ }
-fetch("/api/config").then((r) => r.json()).then((c) => { $("#campo-codigo").hidden = !c.precisa_codigo; }).catch(() => {});
-
 // ---------- Envio ----------
 let aborto = null;
 
@@ -129,9 +122,8 @@ $("#formulario").onsubmit = async (e) => {
   if (faltam.length) return void ($("#erro-envio").textContent = `Falta foto: ${faltam.join(", ")}.`);
   if (!$("#consentimento").checked) return void ($("#erro-envio").textContent = "Marque a autorização para continuar.");
 
-  const codigo = $("#codigo").value.trim();
-  if (!$("#campo-codigo").hidden && !codigo) return void ($("#erro-envio").textContent = "Digite o código de acesso.");
-  try { localStorage.setItem("codigo", codigo); } catch { /* idem */ }
+  const semAcesso = verificarAcesso();
+  if (semAcesso) return void ($("#erro-envio").textContent = semAcesso);
 
   const d = new FormData(e.target);
   const corpo = {
@@ -149,9 +141,7 @@ $("#formulario").onsubmit = async (e) => {
   let analise = null;
   let terminou = false;
   try {
-    const r = await fetch("/api/analise", { method: "POST", headers: { "Content-Type": "application/json", "X-Codigo-Acesso": encodeURIComponent(codigo) }, body: JSON.stringify(corpo), signal: aborto.signal });
-    if (!r.ok) return voltarComErro((await r.json().catch(() => ({}))).mensagem ?? "O servidor não respondeu. Tente de novo.");
-    for await (const evento of linhas(r.body)) {
+    for await (const evento of executar(corpo, aborto.signal)) {
       if (evento.tipo === "etapa") marcarEtapa(evento.etapa);
       else if (evento.tipo === "analise") analise = evento.analise;
       else if (evento.tipo === "resultado") { terminou = true; desenharResultado(analise, evento); }
@@ -160,22 +150,11 @@ $("#formulario").onsubmit = async (e) => {
     if (!terminou) voltarComErro("A conexão caiu antes do fim. Tente de novo.");
   } catch (erro) {
     if (erro.name === "AbortError") mostrar("formulario");
+    else if (erro.visivel) voltarComErro(erro.message);
     else { console.error(erro); voltarComErro("Não foi possível concluir. Verifique a conexão e tente de novo."); }
   }
 };
 $("#cancelar").onclick = () => aborto?.abort();
-
-async function* linhas(corpo) {
-  const leitor = corpo.pipeThrough(new TextDecoderStream()).getReader();
-  let resto = "";
-  for (;;) {
-    const { done, value } = await leitor.read();
-    if (done) return;
-    const partes = (resto + value).split("\n");
-    resto = partes.pop();
-    for (const p of partes) if (p) yield JSON.parse(p);
-  }
-}
 
 // ---------- Resultado ----------
 const FORMATOS = {
@@ -231,11 +210,11 @@ function cartaoCor(c, fontes) {
     linkFontes(c, fontes));
 }
 
-function desenharResultado(a, { recomendacao: r, fontes, pesquisa_ok, demo }) {
+function desenharResultado(a, { recomendacao: r, fontes, pesquisa_ok, demo, nota }) {
   const novo = el("button", { type: "button", className: "botao-leve", textContent: "Fazer outra análise" });
   novo.onclick = () => mostrar("formulario");
-  const salvar = el("button", { type: "button", className: "botao-leve", textContent: "Imprimir ou salvar em PDF" });
-  salvar.onclick = () => print();
+  const salvar = el("button", { type: "button", className: "botao-leve", textContent: SALVAR.rotulo });
+  salvar.onclick = async () => { salvar.textContent = (await SALVAR.acao($("#resultado"))) ?? SALVAR.rotulo; };
   const cab = a.cabelo;
   const secao = (titulo, ...f) => el("section", {}, el("h2", { textContent: titulo }), ...f);
   const extras = [r.barba && rotulado("Barba", r.barba), r.sobrancelha && rotulado("Sobrancelha", r.sobrancelha)].filter(Boolean);
@@ -259,6 +238,7 @@ function desenharResultado(a, { recomendacao: r, fontes, pesquisa_ok, demo }) {
       el("div", {}, el("strong", { textContent: "No dia a dia" }), lista(r.cuidados)),
       r.evitar.length ? el("div", {}, el("strong", { textContent: "Melhor evitar" }), lista(r.evitar.map((x) => `${x.o_que}: ${x.por_que}`))) : null,
       ...extras)),
+    nota ? p(nota, "fontes") : null,
     el("section", { className: "acoes" }, salvar, novo),
   ].filter(Boolean));
   mostrar("resultado");

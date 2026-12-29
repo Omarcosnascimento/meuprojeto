@@ -2,7 +2,13 @@
 
 App web que analisa o formato do rosto e o tipo do cabelo em pelo menos 3 fotos, pesquisa tendências na internet e sugere cortes e cores.
 
-## Como usar
+## Página no Claude (sem chave nem hospedagem)
+
+https://claude.ai/artifact/6PxUkyrnsRuWiXYfwvXGDD
+
+Cada pessoa usa a própria conta Claude, e a análise conta no limite de uso dela. A página começa visível só para o dono; para os amigos abrirem, use o botão de compartilhar. Depois de mudar o código, `npm run pagina` gera os arquivos em `pagina/pronta/` para republicar.
+
+## Rodar no seu computador ou em hospedagem própria
 
 1. Instale o [Node.js](https://nodejs.org) 22.18 ou mais novo. Nesta pasta, rode `npm install`.
 2. Crie uma chave em https://platform.claude.com, copie `.env.example` para `.env` e cole a chave. Alternativa sem chave, no seu computador:
